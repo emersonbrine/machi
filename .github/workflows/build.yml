@@ -1,23 +1,44 @@
-name: Compilar mod
-on: [push, workflow_dispatch]
+
+name: Compilar Machi - Forge 1.20.1
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'machi.zip'
+      - '.github/workflows/**'
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: |
-            17
-            21
-      - uses: gradle/actions/setup-gradle@v4
+          java-version: '17'
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.14.3'
-      - run: unzip -o machi.zip -d projeto
-      - run: gradle build --no-daemon
+          gradle-version: '8.10.2'
+
+      - name: Extrair projeto
+        run: |
+          mkdir projeto
+          unzip -o machi.zip -d projeto
+
+      - name: Compilar mod
         working-directory: projeto
-      - uses: actions/upload-artifact@v4
+        run: gradle build --no-daemon
+
+      - name: Disponibilizar JAR
+        uses: actions/upload-artifact@v4
         with:
-          name: mod-machi
+          name: Machi-Forge-1.20.1
           path: projeto/build/libs/*.jar
+          if-no-files-found: error
